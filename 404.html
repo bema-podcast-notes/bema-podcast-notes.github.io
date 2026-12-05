@@ -4,6 +4,41 @@ layout: page
 title: Page Not Found
 description: The page you're looking for isn't here. It may have moved, or the link may be mistyped.
 ---
+{%- comment -%}
+  Forward mistyped episode URLs to /ep/N. GitHub Pages can't redirect on the
+  server, so this runs on the 404 page. Patterns seen in GA: /20, /25/,
+  /episodes/48.html, /season3/episode128/, /session1/6/ (the collection
+  permalink; episode pages are published at /ep/N instead). Only real episode
+  numbers redirect; anything else shows the page below. The 404 page_view is
+  sent before leaving, so these still show in GA as page_type 404.
+{%- endcomment -%}
+{%- assign episode_ids = '' | split: '' -%}
+{%- for collection in site.collections -%}
+  {%- for doc in collection.docs -%}
+    {%- assign url_start = doc.url | slice: 0, 4 -%}
+    {%- if url_start == '/ep/' -%}
+      {%- assign episode_id = doc.url | remove_first: '/ep/' -%}
+      {%- assign episode_ids = episode_ids | push: episode_id -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endfor %}
+<script>
+(function() {
+    var episodes = {{ episode_ids | jsonify }};
+    var path = decodeURIComponent(location.pathname).toLowerCase();
+    var m = path.match(/^\/(?:(?:session|season)\d+\/)?(?:episodes?\/?)?(-?\d+[a-z]?)(?:\.html)?\/?$/);
+    if (!m || episodes.indexOf(m[1]) === -1) return;
+    var target = '{{ "/ep/" | relative_url }}' + m[1] + location.search + location.hash;
+    var done = false;
+    function go() { if (!done) { done = true; location.replace(target); } }
+    if (typeof window.gtag === 'function') {
+        window.gtag('event', 'not_found_redirect', { event_callback: go, event_timeout: 1000 });
+        setTimeout(go, 1500);
+    } else {
+        go();
+    }
+})();
+</script>
 
 <p>Try one of these instead:</p>
 <ul>
