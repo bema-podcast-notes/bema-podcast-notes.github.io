@@ -84,7 +84,9 @@
 
     {%- if notes_body_attr != '' -%}{%- assign has_notes = 'true' -%}{%- else -%}{%- assign has_notes = 'false' -%}{%- endif %}
     {% include google-analytics.html page_type='episode' session=episode.season has_notes=has_notes notes_versions=notes_version_count %}
-    {% include structured-data.html kind='episode' session=episode.season episode=episode %}
+    {%- assign sd_title_prefix = page.episodeNumber | append: ': ' -%}
+    {%- assign sd_headline = title | remove_first: sd_title_prefix %}
+    {% include structured-data.html kind='episode' session=episode.season episode=episode headline=sd_headline %}
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to main content</a>

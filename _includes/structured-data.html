@@ -7,8 +7,10 @@
     kind=episode   episode notes: BreadcrumbList  Home > Session N > Episode,
                    and Article. The Article shares its @id with the
                    microdata Article on <main> (kept for Safari Reader), so
-                   Google reads them as one item: headline, datePublished
-                   and articleBody come from the microdata.
+                   Google reads them as one item. headline and datePublished
+                   repeat the microdata's values (same template inputs),
+                   since Google doesn't reliably merge the two; articleBody
+                   stays microdata-only.
     kind=guide     discussion guide: BreadcrumbList  Home > Session N >
                    Episode > Discussion Guide, and Article
 
@@ -55,7 +57,9 @@
 [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{{ sd_crumbs | strip }}]}
 {%- if include.kind == 'episode' %},
  {"@context": "https://schema.org", "@type": "Article", "@id": {{ sd_page_url | append: '#article' | jsonify }},
+  "headline": {{ include.headline | jsonify }},
   "url": {{ sd_page_url | jsonify }}, "mainEntityOfPage": {{ sd_page_url | jsonify }},
+  {%- if include.episode.pubDate %} "datePublished": {{ include.episode.pubDate | date: '%Y-%m-%d' | jsonify }},{% endif %}
   {%- if sd_modified %} "dateModified": {{ sd_modified | jsonify }},{% endif %}
   "author": {{ sd_author }}, "publisher": {{ sd_author }},
   "isBasedOn": {{ sd_podcast_episode | strip }}}
