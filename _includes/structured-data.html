@@ -49,7 +49,7 @@
   {%- endcapture -%}
   {%- capture sd_podcast_episode -%}
     {"@type": "PodcastEpisode", "name": {{ include.episode.title | jsonify }}
-    {%- if include.episode.pubDate -%}, "datePublished": {{ include.episode.pubDate | date: '%Y-%m-%d' | jsonify }}{%- endif -%}
+    {%- if include.episode.pubDate -%}, "datePublished": {{ include.episode.pubDate | date_to_xmlschema | jsonify }}{%- endif -%}
     {%- if include.episode.link -%}, "url": {{ include.episode.link | jsonify }}{%- endif -%},
      "partOfSeries": {"@type": "PodcastSeries", "name": "BEMA Discipleship", "url": "https://www.bemadiscipleship.com/"}}
   {%- endcapture %}
@@ -59,7 +59,7 @@
  {"@context": "https://schema.org", "@type": "Article", "@id": {{ sd_page_url | append: '#article' | jsonify }},
   "headline": {{ include.headline | jsonify }},
   "url": {{ sd_page_url | jsonify }}, "mainEntityOfPage": {{ sd_page_url | jsonify }},
-  {%- if include.episode.pubDate %} "datePublished": {{ include.episode.pubDate | date: '%Y-%m-%d' | jsonify }},{% endif %}
+  {%- if include.episode.pubDate %} "datePublished": {{ include.episode.pubDate | date_to_xmlschema | jsonify }},{% endif %}
   {%- if sd_modified %} "dateModified": {{ sd_modified | jsonify }},{% endif %}
   "author": {{ sd_author }}, "publisher": {{ sd_author }},
   "isBasedOn": {{ sd_podcast_episode | strip }}}

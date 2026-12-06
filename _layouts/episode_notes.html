@@ -120,7 +120,7 @@ S{{ episode.season }} {{ title }}
 {{ episode.subtitle }} [{% include duration.html value=episode.duration plain=true %}]
                 {%- endcapture %}
                 <span><button type="button" class="copy-episode" data-copy="{{ copy_text | strip | escape }}" aria-label="Copy episode title and length">{% include icon.html name="clock" %}</button><span class="visually-hidden copy-episode-status" aria-live="polite"></span> {% include duration.html value=episode.duration %}</span>
-                <span>{% include icon.html name="calendar" %} <time itemprop="datePublished" datetime="{{ episode.pubDate | date: '%Y-%m-%d' }}">{{ episode.pubDate | date: "%a, %b %-d, %Y" }}</time></span>
+                <span>{% include icon.html name="calendar" %} <time itemprop="datePublished" datetime="{{ episode.pubDate | date_to_xmlschema }}">{{ episode.pubDate | date: "%a, %b %-d, %Y" }}</time></span>
             </div>
             {% endif -%}
         </div>
