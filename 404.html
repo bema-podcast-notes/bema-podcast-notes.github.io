@@ -8,9 +8,15 @@ description: The page you're looking for isn't here. It may have moved, or the l
   Forward mistyped episode URLs to /ep/N. GitHub Pages can't redirect on the
   server, so this runs on the 404 page. Patterns seen in GA: /20, /25/,
   /episodes/48.html, /season3/episode128/, /session1/6/ (the collection
-  permalink; episode pages are published at /ep/N instead). Only real episode
-  numbers redirect; anything else shows the page below. The 404 page_view is
-  sent before leaving, so these still show in GA as page_type 404.
+  permalink; episode pages are published at /ep/N instead), plus /ep/N/
+  (GitHub 404s the trailing slash). Only real episode numbers redirect;
+  anything else shows the page below. The 404 page_view is sent before
+  leaving, so these still show in GA as page_type 404.
+
+  Episode 404: /ep/404 is the episode, served directly, so it never lands
+  here. GitHub serves this page (status 200) for /404 and /404.html; bare
+  /404 and /ep/404/ forward to the episode like any other number, but
+  /404.html is this page's own address and never redirects.
 {%- endcomment -%}
 {%- assign episode_ids = '' | split: '' -%}
 {%- for collection in site.collections -%}
@@ -26,7 +32,8 @@ description: The page you're looking for isn't here. It may have moved, or the l
 (function() {
     var episodes = {{ episode_ids | jsonify }};
     var path = decodeURIComponent(location.pathname).toLowerCase();
-    var m = path.match(/^\/(?:(?:session|season)\d+\/)?(?:episodes?\/?)?(-?\d+[a-z]?)(?:\.html)?\/?$/);
+    if (path === '/404.html') return;
+    var m = path.match(/^\/(?:ep\/|(?:session|season)\d+\/)?(?:episodes?\/?)?(-?\d+[a-z]?)(?:\.html)?\/?$/);
     if (!m || episodes.indexOf(m[1]) === -1) return;
     var target = '{{ "/ep/" | relative_url }}' + m[1] + location.search + location.hash;
     var done = false;
