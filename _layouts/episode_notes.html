@@ -84,6 +84,7 @@
 
     {%- if notes_body_attr != '' -%}{%- assign has_notes = 'true' -%}{%- else -%}{%- assign has_notes = 'false' -%}{%- endif %}
     {% include google-analytics.html page_type='episode' session=episode.season has_notes=has_notes notes_versions=notes_version_count %}
+    {% include structured-data.html kind='episode' session=episode.season episode=episode %}
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -94,9 +95,10 @@
       schema.org Article markup lets Safari Reader find the notes directly
       (one Article container holding an articleBody). Without it Reader falls
       back to hit-testing fixed screen points, which land on the hero and
-      player on phones, so Reader isn't offered.
+      player on phones, so Reader isn't offered. The itemid matches the
+      JSON-LD Article's @id (structured-data.html), so Google merges the two.
     {%- endcomment %}
-    <main id="main" tabindex="-1" itemscope itemtype="https://schema.org/Article">
+    <main id="main" tabindex="-1" itemscope itemtype="https://schema.org/Article" itemid="{{ site.url }}{{ page.url }}#article">
 
     <!-- Episode Hero Section -->
     <section class="episode-hero">

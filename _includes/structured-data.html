@@ -1,0 +1,71 @@
+{%- comment -%}
+  JSON-LD structured data for Google (https://developers.google.com/search/docs/appearance/structured-data).
+
+    kind=website   homepage: WebSite, so results can show the site name
+                   "BEMA Podcast Notes" instead of the github.io hostname
+    kind=session   session overview: BreadcrumbList  Home > Session N
+    kind=episode   episode notes: BreadcrumbList  Home > Session N > Episode,
+                   and Article. The Article shares its @id with the
+                   microdata Article on <main> (kept for Safari Reader), so
+                   Google reads them as one item: headline, datePublished
+                   and articleBody come from the microdata.
+    kind=guide     discussion guide: BreadcrumbList  Home > Session N >
+                   Episode > Discussion Guide, and Article
+
+  Params: session (number), episode (the _data/episodes.yaml entry),
+  headline. The notes are this site's own (not BEMA Discipleship's), so the
+  author and publisher are Adam Cole; the podcast episode is isBasedOn.
+{%- endcomment -%}
+{%- assign sd_home = site.url | append: '/' -%}
+{%- assign sd_page_url = site.url | append: page.url -%}
+{%- capture sd_author -%}{"@type": "Person", "name": "Adam Cole", "url": {{ sd_home | jsonify }}}{%- endcapture -%}
+{%- if include.session -%}
+  {%- assign sd_session = site.data.sessions | where: "number", include.session | first -%}
+  {%- capture sd_session_name -%}Session {{ include.session }}{% if sd_session %}: {{ sd_session.name }}{% endif %}{%- endcapture -%}
+  {%- capture sd_session_url -%}{{ site.url }}/session{{ include.session }}/{%- endcapture -%}
+{%- endif -%}
+{%- if page.last_modified_at -%}
+  {%- assign sd_modified = page.last_modified_at | date_to_xmlschema -%}
+{%- endif -%}
+
+{%- if include.kind == 'website' %}
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebSite",
+ "name": {{ site.title | jsonify }},
+ "alternateName": "BEMA Discipleship Podcast Notes",
+ "url": {{ sd_home | jsonify }}}
+</script>
+{%- else -%}
+  {%- capture sd_crumbs -%}
+    {"@type": "ListItem", "position": 1, "name": "Home", "item": {{ sd_home | jsonify }}}
+    {%- if include.session -%}, {"@type": "ListItem", "position": 2, "name": {{ sd_session_name | jsonify }}, "item": {{ sd_session_url | jsonify }}}{%- endif -%}
+    {%- if include.kind == 'episode' -%}, {"@type": "ListItem", "position": 3, "name": {{ include.episode.title | jsonify }}}{%- endif -%}
+    {%- if include.kind == 'guide' -%}
+      {%- capture sd_episode_url -%}{{ site.url }}/ep/{{ page.episode }}{%- endcapture -%}
+      , {"@type": "ListItem", "position": 3, "name": {{ include.episode.title | jsonify }}, "item": {{ sd_episode_url | jsonify }}}, {"@type": "ListItem", "position": 4, "name": "Discussion Guide"}
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- capture sd_podcast_episode -%}
+    {"@type": "PodcastEpisode", "name": {{ include.episode.title | jsonify }}
+    {%- if include.episode.pubDate -%}, "datePublished": {{ include.episode.pubDate | date: '%Y-%m-%d' | jsonify }}{%- endif -%}
+    {%- if include.episode.link -%}, "url": {{ include.episode.link | jsonify }}{%- endif -%},
+     "partOfSeries": {"@type": "PodcastSeries", "name": "BEMA Discipleship", "url": "https://www.bemadiscipleship.com/"}}
+  {%- endcapture %}
+<script type="application/ld+json">
+[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{{ sd_crumbs | strip }}]}
+{%- if include.kind == 'episode' %},
+ {"@context": "https://schema.org", "@type": "Article", "@id": {{ sd_page_url | append: '#article' | jsonify }},
+  "url": {{ sd_page_url | jsonify }}, "mainEntityOfPage": {{ sd_page_url | jsonify }},
+  {%- if sd_modified %} "dateModified": {{ sd_modified | jsonify }},{% endif %}
+  "author": {{ sd_author }}, "publisher": {{ sd_author }},
+  "isBasedOn": {{ sd_podcast_episode | strip }}}
+{%- elsif include.kind == 'guide' %},
+ {"@context": "https://schema.org", "@type": "Article", "@id": {{ sd_page_url | append: '#article' | jsonify }},
+  "headline": {{ include.headline | jsonify }},
+  "url": {{ sd_page_url | jsonify }}, "mainEntityOfPage": {{ sd_page_url | jsonify }},
+  {%- if sd_modified %} "dateModified": {{ sd_modified | jsonify }},{% endif %}
+  "author": {{ sd_author }}, "publisher": {{ sd_author }},
+  "isBasedOn": {{ sd_podcast_episode | strip }}}
+{%- endif %}]
+</script>
+{%- endif %}

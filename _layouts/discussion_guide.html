@@ -38,6 +38,7 @@
     <meta property="og:description" content="{{ page_description | escape }}">
     <meta property="og:url" content="{{ site.url }}{{ page.url }}">
     {% include google-analytics.html page_type='guide' session=episode.season %}
+    {% include structured-data.html kind='guide' session=episode.season episode=episode headline=page_title %}
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to main content</a>
