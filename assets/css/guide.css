@@ -103,15 +103,75 @@
     margin: 0;
 }
 
-@media (max-width: 600px) {
+/* Inside the notes (after Key Takeaways): undo .content-area's heading,
+   paragraph and link styles */
+.content-area .guide-card-inline {
+    margin: var(--spacing-lg) 0;
+}
+
+.content-area .guide-card-inline .guide-card-title {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: var(--font-size-md);
+}
+
+.content-area .guide-card-inline p {
+    margin: 0.15rem 0 0;
+}
+
+.content-area .guide-card-inline .guide-card-link,
+.content-area .guide-card-inline .guide-card-link:hover {
+    color: var(--color-text-on-primary);
+    border-bottom: 0;
+    text-decoration: none;
+}
+
+/* Phones (and the narrow widths just above, where the full card would wrap
+   inside the notes): one compact row (icon, "Discussion Guide", button); the
+   series, week and session details are left to the guide itself */
+@media (max-width: 700px) {
     .guide-card {
         flex-wrap: wrap;
-        padding: var(--spacing-md);
+        gap: 0.5rem;
+        padding: 0.65rem 0.75rem;
     }
 
-    .guide-card-link {
-        width: 100%;
-        justify-content: center;
+    .guide-card-icon {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+
+    .guide-card-icon .icon {
+        width: 0.95rem;
+        height: 0.95rem;
+    }
+
+    .guide-card-body {
+        flex: 1 0 auto;
+    }
+
+    .guide-card .guide-card-title,
+    .content-area .guide-card-inline .guide-card-title {
+        font-size: 0.875rem;
+        white-space: nowrap;
+    }
+
+    /* "Open the guide" -> "Open" (the card already says Discussion Guide) */
+    .guide-card-link-more {
+        display: none;
+    }
+
+    .guide-card-meta,
+    .guide-card-facts {
+        display: none;
+    }
+
+    .guide-card .guide-card-link {
+        margin-left: auto;
+        padding: 0.4rem 0.6rem;
+        font-size: var(--font-size-sm);
+        white-space: nowrap;
     }
 }
 

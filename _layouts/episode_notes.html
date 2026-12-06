@@ -61,6 +61,8 @@
     {%- if notes_body_attr != '' -%}{%- assign notes_version_count = note_versions.size -%}{%- else -%}{%- assign notes_version_count = 0 -%}{%- endif %}
 
     <title>{{ title }} - {{ site.title }}</title>
+    {%- comment -%} Saved disclaimer state (assets/js/disclaimer.js), set before first paint {%- endcomment %}
+    <script>try { if (localStorage.getItem('bema-disclaimer') === 'collapsed') document.documentElement.setAttribute('data-disclaimer', 'collapsed'); } catch (e) {}</script>
     <link rel="stylesheet" href="{{ '/assets/css/common.css' | relative_url }}?v={{ site.time | date: '%s' }}">
     <script src="{{ '/assets/js/theme-switcher.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
     <link rel="stylesheet" href="{{ '/assets/css/homepage.css' | relative_url }}?v={{ site.time | date: '%s' }}">
@@ -164,10 +166,31 @@ S{{ episode.season }} {{ title }}
     <!-- Episode Player & Info -->
     {%- if episode %}
     <div class="container">
-        <div class="section-container episode-player-section"{{ info_body_attr }}>
-            <h2>{% include icon.html name="headphones" %} Listen to This Episode</h2>
+        {%- comment -%}
+          Collapsed by default when the page has notes, so the notes start
+          higher up; open when there are no notes yet (this section is the
+          article body then). The listened control sits in the header, so it
+          shows either way. assets/js/listen-section.js runs the toggle;
+          without JS the body stays visible (noscript style below).
+        {%- endcomment -%}
+        {%- if info_body_attr == '' -%}{%- assign listen_open = false -%}{%- else -%}{%- assign listen_open = true -%}{%- endif %}
+        <div class="section-container episode-player-section{% unless listen_open %} is-collapsed{% endunless %}"{{ info_body_attr }} data-listen-section>
+            <div class="listen-header">
+                <h2><button type="button" class="listen-toggle" aria-expanded="{{ listen_open }}" aria-controls="listen-body">{% include icon.html name="headphones" %} <span>Listen to This Episode</span>{% include icon.html name="chevron-down" class="listen-chevron" %}</button></h2>
+                {%- comment -%} Listened tracking (assets/js/listened.js); hidden until JS shows it {%- endcomment %}
+                <div class="listened" data-listened="ep-{{ page.episodeNumber }}" hidden>
+                    <button type="button" class="listened-toggle" data-listened-toggle aria-pressed="false">{% include icon.html name="check" %}<span class="listened-label" data-listened-label>Mark as listened</span></button>
+                    <span class="listened-counter" data-listened-counter hidden>
+                        <button type="button" class="listened-step" data-listened-step="-1" aria-label="One fewer listen">−</button>
+                        <span class="listened-times" data-listened-times role="status">1×</span>
+                        <button type="button" class="listened-step" data-listened-step="1" aria-label="Listened again">+</button>
+                    </span>
+                </div>
+            </div>
+            <noscript><style>.listen-body[hidden] { display: block !important; } .listen-chevron { display: none; }</style></noscript>
+            <div class="listen-body" id="listen-body"{% unless listen_open %} hidden{% endunless %}>
             <div class="player-container">
-                <iframe src="{{ episode.playerURL }}?theme=dark" title="Podcast player: {{ display_title | escape }}" width="100%" height="200" frameborder="0" scrolling="no"></iframe>
+                <iframe src="{{ episode.playerURL }}?theme=dark" title="Podcast player: {{ display_title | escape }}" width="100%" height="200" frameborder="0" scrolling="no" loading="lazy"></iframe>
             </div>
 
             {%- comment -%}
@@ -182,15 +205,6 @@ S{{ episode.season }} {{ title }}
                     <li><time datetime="{{ episode.pubDate | date: '%Y-%m-%d' }}">{{ episode.pubDate | date: "%a, %b %-d, %Y" }}</time></li>
                 </ul>
                 <div class="episode-details-actions">
-                    {%- comment -%} Listened tracking (assets/js/listened.js); hidden until JS shows it {%- endcomment %}
-                    <div class="listened" data-listened="ep-{{ page.episodeNumber }}" hidden>
-                        <button type="button" class="listened-toggle" data-listened-toggle aria-pressed="false">{% include icon.html name="check" %}<span data-listened-label>Mark as listened</span></button>
-                        <span class="listened-counter" data-listened-counter hidden>
-                            <button type="button" class="listened-step" data-listened-step="-1" aria-label="One fewer listen">−</button>
-                            <span class="listened-times" data-listened-times role="status">1×</span>
-                            <button type="button" class="listened-step" data-listened-step="1" aria-label="Listened again">+</button>
-                        </span>
-                    </div>
                     <a href="{{ episode.link }}" target="_blank" rel="noopener" class="episode-official-link">
                         Open on BEMA{% include icon.html name="external-link" %}<span class="visually-hidden"> (official episode page, opens in a new tab)</span>
                     </a>
@@ -203,6 +217,7 @@ S{{ episode.season }} {{ title }}
                 <p>{{ episode.description }}</p>
             </div>
             {% endif -%}
+            </div>
             {%- if info_body_attr != '' %}
             {% include up-next.html %}
             {%- endif %}
@@ -210,27 +225,84 @@ S{{ episode.season }} {{ title }}
     </div>
     {% endif -%}
 
-    {%- comment -%} Discussion guide card, when _guides/ has one for this episode {%- endcomment %}
+    {%- comment -%}
+      Placement inside the notes, around the Key Takeaways section (notes use
+      h3, h4 or h5 for its heading):
+      - the disclaimer goes just before the Key Takeaways heading; without
+        Key Takeaways it stays in the notes header at the top. (The "Taking
+        your own notes?" pointer always sits right under the header.)
+      - the discussion guide card (when _guides/ has one) goes right after
+        the section, before the next heading at its level or higher; at the
+        end of the notes when there's no Key Takeaways. Without notes the
+        card stays above the notes section.
+    {%- endcomment -%}
+    {%- capture notes_intro -%}
+                <div class="notes-intro">
+                {%- comment -%}
+                  Minimizable (assets/js/disclaimer.js): one saved state for every
+                  episode page. The toggle stays hidden without JS.
+                {%- endcomment %}
+                <div class="notes-disclaimer" data-disclaimer>
+                    <button type="button" class="disclaimer-toggle" data-disclaimer-toggle aria-expanded="true" aria-controls="disclaimer-full" hidden>
+                        <span class="disclaimer-summary">Personal notes, not BEMA’s</span>
+                        <span class="visually-hidden" data-disclaimer-action>Minimize the disclaimer</span>
+                        {% include icon.html name="chevron-down" class="disclaimer-chevron" %}
+                    </button>
+                    <p class="disclaimer-full" id="disclaimer-full"><em>Note: These are my personal notes. I'm Adam, a listener (not part of the BEMA teaching team), and I reserve the right to be wrong. They reflect my own understanding and interpretation.</em></p>
+                </div>
+                </div>
+    {%- endcapture -%}
+    {%- capture guide_card_inline -%}{% include guide-card.html inline=true %}{%- endcapture -%}
+    {%- assign guide_card_inline = guide_card_inline | strip -%}
+    {%- assign notes_main = note_versions | first -%}
+    {%- assign intro_in_notes = false -%}
+    {%- if notes_body_attr != '' -%}
+      {%- if notes_main contains 'id="key-takeaways"' -%}
+        {%- comment -%} kt_head ends with the heading's opening "<hN " {%- endcomment -%}
+        {%- assign kt_head = notes_main | split: 'id="key-takeaways"' | first -%}
+        {%- assign kt_level = kt_head | slice: -2, 1 | plus: 0 -%}
+        {%- assign kt_pre_size = kt_head.size | minus: 4 -%}
+        {%- assign kt_pre = kt_head | slice: 0, kt_pre_size -%}
+        {%- assign kt_open = kt_head | slice: kt_pre_size, 4 -%}
+        {%- assign kt_rest = notes_main | remove_first: kt_head -%}
+        {%- assign kt_cut = kt_rest | size -%}
+        {%- for lvl in (1..kt_level) -%}
+          {%- capture kt_tag -%}<h{{ lvl }}{%- endcapture -%}
+          {%- if kt_rest contains kt_tag -%}
+            {%- assign kt_pos = kt_rest | split: kt_tag | first | size -%}
+            {%- if kt_pos < kt_cut -%}{%- assign kt_cut = kt_pos -%}{%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- assign kt_total = kt_rest | size -%}
+        {%- assign kt_before = kt_rest | slice: 0, kt_cut -%}
+        {%- assign kt_after = kt_rest | slice: kt_cut, kt_total -%}
+        {%- assign notes_main = kt_pre | append: notes_intro | append: kt_open | append: kt_before | append: guide_card_inline | append: kt_after -%}
+        {%- assign intro_in_notes = true -%}
+      {%- else -%}
+        {%- assign notes_main = notes_main | append: guide_card_inline -%}
+      {%- endif -%}
+    {%- else %}
     {% include guide-card.html %}
+    {%- endif %}
 
     <!-- Episode Notes -->
     <div class="container">
         <article class="section-container episode-notes-section"{{ notes_body_attr }}>
             <div class="notes-header">
                 <h2>{% include icon.html name="notes" %} Episode Notes</h2>
-                <p class="notes-disclaimer">
-                    <em>Note: These are my personal notes. I'm Adam, a listener (not part of the BEMA teaching team), and I reserve the right to be wrong. They reflect my own understanding and interpretation.</em>
-                </p>
                 {%- comment -%} A div, not a p: Safari Reader never drops a p, even with instapaper_ignore {%- endcomment %}
                 <div class="notes-own instapaper_ignore">
-                    {% include icon.html name="pencil" %} Want to keep your own notes? <a href="#my-notes">Jot them down below</a>. They're saved in your browser. Or print <a href="https://bemadiscipleship.s3.us-east-2.amazonaws.com/thecompanion/notes.pdf" target="_blank" rel="noopener">BEMA's note-taking sheet<span class="visually-hidden"> (PDF, opens in a new tab)</span></a>.
+                    {% include icon.html name="pencil" %} Taking your own notes? <a href="#my-notes">Add them below<span aria-hidden="true">&nbsp;↓</span></a>
                 </div>
+                {%- unless intro_in_notes %}
+{{ notes_intro }}
+                {%- endunless %}
             </div>
 
 
 
             <div class="notes-content content-area">
-                {{ note_versions | first }}
+                {{ notes_main }}
             </div>
 
             {%- if previous_count > 0 %}
@@ -271,7 +343,7 @@ S{{ episode.season }} {{ title }}
         </article>
     </div>
 
-    {% include my-notes.html title=title %}
+    {% include my-notes.html title=title paper=true %}
 
     <div class="container print-only">
         <p class="print-source">From {{ site.title }} · {{ site.url }}{{ page.url }}</p>
@@ -311,6 +383,8 @@ S{{ episode.season }} {{ title }}
     <!-- Footer -->
     {% include site-footer.html %}
 
+    <script src="{{ '/assets/js/listen-section.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+    <script src="{{ '/assets/js/disclaimer.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
     <script src="{{ '/assets/js/my-notes.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
     <script src="{{ '/assets/js/sticky-nav.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
     <script src="{{ '/assets/js/episode-hotkeys.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

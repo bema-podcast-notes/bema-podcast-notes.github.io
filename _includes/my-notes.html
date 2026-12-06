@@ -1,6 +1,7 @@
 <!-- My Notes: reader's own notes, saved to localStorage (see assets/js/my-notes.js)
      Options: title (required), key (default ep-N on episode pages, else the URL),
-     subject ("this episode"), intro and placeholder text. -->
+     subject ("this episode"), intro and placeholder text; paper=true adds the
+     link to BEMA's printable note-taking sheet (episode pages). -->
 {%- assign notes_subject = include.subject | default: 'this episode' -%}
 {%- if include.key -%}{%- assign notes_key = include.key -%}{%- elsif page.episodeNumber != nil -%}{%- assign notes_key = 'ep-' | append: page.episodeNumber -%}{%- else -%}{%- assign notes_key = page.url -%}{%- endif %}
 <div class="container">
@@ -10,8 +11,9 @@
              data-notes-subject="{{ notes_subject }}">
         <h2>{% include icon.html name="writing" %} My Notes</h2>
         <p class="my-notes-intro">
-            {{ include.intro | default: 'Jot down your own thoughts on this episode.' }} Notes save automatically and stay in this browser only —
-            they aren't uploaded anywhere, and clearing your browser's site data will erase them.
+            {{ include.intro | default: 'Your own thoughts on this episode.' }} They save automatically, in this browser only: nothing
+            is uploaded, and clearing your browser's site data erases them.
+            {%- if include.paper %} Prefer paper? Print <a href="https://bemadiscipleship.s3.us-east-2.amazonaws.com/thecompanion/notes.pdf" target="_blank" rel="noopener">BEMA's note-taking sheet<span class="visually-hidden"> (PDF, opens in a new tab)</span></a>.{% endif %}
         </p>
         <label for="my-notes-text" class="visually-hidden">My notes for {{ notes_subject }}</label>
         <div class="my-notes-print print-only"></div>

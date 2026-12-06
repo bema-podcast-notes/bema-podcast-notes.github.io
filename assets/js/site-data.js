@@ -9,13 +9,15 @@
  *               (ep-N = episode page, guide-N = its discussion guide)
  *   listened    { "ep-325": { count, first, last } }
  *                                                listened.js        bema-listened
+ *   disclaimer  'expanded' | 'collapsed'         disclaimer.js      bema-disclaimer
+ *               (the notes disclaimer, minimized or not, on every episode page)
  * Not included: the analytics debug flag (a developer setting).
  *
  * Export format (versioned so an import can read older files):
  *   { "app": "BEMA Podcast Notes", "format": 1, "exported": ISO date,
  *     "site": origin, "data": { "colorMode": ..., "notes": { ... },
- *     "listened": { ... } } }   (listened was added later in format 1; files
- *     without it import fine)
+ *     "listened": { ... }, "disclaimer": ... } }   (listened and disclaimer
+ *     were added later in format 1; files without them import fine)
  *
  * BEMASiteData.collect() returns that object; the Settings page's
  * [data-site-data] block shows a summary and the Export button.
@@ -28,6 +30,8 @@
  *   replace  delete this browser's notes and listened history first, then
  *            write the file's
  *   plus, optionally, the file's color mode (via BEMAThemes.setMode).
+ *   The file's disclaimer state, when present, is applied with either mode
+ *   (no separate control on the Settings page).
  * Nothing is written until Import is pressed.
  *
  * Analytics: data_export with note_count (metric); data_import with
@@ -40,6 +44,7 @@
     const NOTES_PREFIX = 'bema-my-notes:';
     const MODE_KEY = 'bema-color-mode';
     const LISTENED_KEY = 'bema-listened';
+    const DISCLAIMER_KEY = 'bema-disclaimer';
     const REVOKE_DELAY_MS = 60000;
 
     // localStorage can throw (private mode, blocked site data)
@@ -140,6 +145,22 @@
         }
     }
 
+    function readDisclaimer(store) {
+        try {
+            return store && store.getItem(DISCLAIMER_KEY) === 'collapsed' ? 'collapsed' : 'expanded';
+        } catch (e) {
+            return 'expanded';
+        }
+    }
+
+    // Same values disclaimer.js saves: 'collapsed', or no key when expanded
+    function applyDisclaimer(state) {
+        const store = storage();
+        if (!store || (state !== 'collapsed' && state !== 'expanded')) return;
+        if (state === 'collapsed') store.setItem(DISCLAIMER_KEY, 'collapsed');
+        else store.removeItem(DISCLAIMER_KEY);
+    }
+
     function collect() {
         const store = storage();
         return {
@@ -150,7 +171,8 @@
             data: {
                 colorMode: readColorMode(store),
                 notes: readNotes(store),
-                listened: readListened(store)
+                listened: readListened(store),
+                disclaimer: readDisclaimer(store)
             }
         };
     }
@@ -216,8 +238,10 @@
             };
         });
         const mode = payload.data.colorMode;
+        const disclaimer = payload.data.disclaimer;
         return {
             payload: {
+                disclaimer: disclaimer === 'collapsed' || disclaimer === 'expanded' ? disclaimer : null,
                 listened: cleanListened(payload.data.listened),
                 exported: typeof payload.exported === 'string' && !isNaN(Date.parse(payload.exported)) ? payload.exported : null,
                 notes: notes,
@@ -460,6 +484,7 @@
             try {
                 counts = applyImport(pending.notes, mode);
                 heardChanged = applyListened(pending.listened, mode);
+                applyDisclaimer(pending.disclaimer);
             } catch (e) {
                 importStatus.textContent = 'The import stopped partway: this browser ran out of storage space or refused to save. Some notes may not have been imported.';
                 refresh();

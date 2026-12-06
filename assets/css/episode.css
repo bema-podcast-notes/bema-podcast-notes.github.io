@@ -149,11 +149,64 @@ html {
 
 .episode-player-section h2 {
     color: var(--color-text-dark);
-    margin-bottom: 1.5rem;
+    margin: 0;
     font-size: 1.8rem;
     border-bottom: 3px solid var(--color-primary);
     padding-bottom: 0.5rem;
     display: inline-block;
+}
+
+/* Collapsible header (assets/js/listen-section.js): the title is the toggle,
+   the listened control sits beside it and stays visible when collapsed */
+.listen-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+}
+
+.listen-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.listen-toggle .icon {
+    margin: 0;
+}
+
+.listen-toggle:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 4px;
+    border-radius: var(--radius-sm);
+}
+
+.listen-chevron {
+    width: 1.1em;
+    height: 1.1em;
+    color: var(--color-primary);
+    transition: transform var(--transition-fast);
+}
+
+.listen-toggle[aria-expanded="true"] .listen-chevron {
+    transform: rotate(180deg);
+}
+
+.listen-body {
+    margin-top: 1.5rem;
+}
+
+.episode-player-section.is-collapsed {
+    padding-top: var(--spacing-md);
+    padding-bottom: var(--spacing-md);
 }
 
 .player-container {
@@ -694,6 +747,12 @@ html {
     margin: 0 0 var(--spacing-sm);
 }
 
+.my-notes-intro a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
 .my-notes-text {
     display: block;
     width: 100%;
@@ -806,20 +865,214 @@ html {
     color: var(--color-accent-yellow-dark);
 }
 
-/* Pointer to My Notes, under the disclaimer: quieter than the notes themselves */
+/* Minimizable disclaimer (assets/js/disclaimer.js). Expanded: the full text
+   with a small minimize chevron in the corner. Minimized
+   (html[data-disclaimer="collapsed"], saved for the whole site): one line
+   that expands it again. */
+.notes-disclaimer {
+    position: relative;
+}
+
+.notes-disclaimer .disclaimer-full {
+    margin: 0;
+}
+
+.disclaimer-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent-yellow-dark);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.disclaimer-toggle[hidden] {
+    display: none;
+}
+
+.disclaimer-toggle:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+.disclaimer-chevron {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    transform: rotate(180deg);
+    transition: transform var(--transition-fast);
+}
+
+.disclaimer-summary {
+    display: none;
+}
+
+/* Expanded: chevron button in the top-right corner; text keeps clear of it */
+.notes-disclaimer:has(.disclaimer-toggle:not([hidden])) .disclaimer-full {
+    padding-right: 1.75rem;
+}
+
+html:not([data-disclaimer="collapsed"]) .disclaimer-toggle {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    padding: 0.3rem;
+    border-radius: var(--radius-sm);
+}
+
+html:not([data-disclaimer="collapsed"]) .disclaimer-toggle:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+/* Minimized */
+html[data-disclaimer="collapsed"] .notes-disclaimer {
+    padding: 0.55rem 1rem;
+}
+
+html[data-disclaimer="collapsed"] .disclaimer-full {
+    display: none;
+}
+
+html[data-disclaimer="collapsed"] .disclaimer-toggle {
+    width: 100%;
+    justify-content: space-between;
+    font-size: var(--font-size-sm);
+    font-style: italic;
+}
+
+html[data-disclaimer="collapsed"] .disclaimer-summary {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+html[data-disclaimer="collapsed"] .disclaimer-chevron {
+    transform: none;
+}
+
+/* Pointer to My Notes, right under the Episode Notes heading: quieter than
+   the notes themselves */
 .notes-own {
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
-    margin: -0.75rem 0 1.5rem;
+    margin: 0 0 1.5rem;
 }
 
 .notes-own a {
     color: var(--color-primary);
+    white-space: nowrap;
 }
 
 /* Notes Content - Uses shared .content-area typography from common.css */
 .notes-content {
     margin-top: var(--spacing-lg);
+}
+
+/* The notes intro moved inside the notes (just before Key Takeaways):
+   keep its own spacing over .content-area's paragraph margins */
+.notes-content .notes-intro {
+    margin: var(--spacing-lg) 0 var(--spacing-md);
+}
+
+.notes-content .notes-disclaimer {
+    margin: 0;
+}
+
+/* Phones: a shorter hero. Episode number and title share a line
+   ("325: Sanctuary — …", number in the lighter weight), the session line is
+   hidden for now, and the duration and date sit side by side. */
+@media (max-width: 600px) {
+    .episode-hero {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .episode-hero-session {
+        display: none;
+    }
+
+    .episode-hero .episode-hero-number,
+    .episode-hero h1 {
+        display: inline;
+        font-size: var(--font-size-xl);
+        line-height: 1.25;
+        letter-spacing: normal;
+    }
+
+    .episode-hero .episode-hero-number {
+        font-weight: 400;
+        opacity: 0.85;
+    }
+
+    .episode-hero-number::after {
+        content: ":";
+    }
+
+    .episode-hero .episode-subtitle {
+        margin-top: var(--spacing-sm);
+    }
+
+    .episode-hero .episode-meta {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.25rem 1.25rem;
+    }
+}
+
+/* Phones: the listened button shows just its ✓ so it fits beside the
+   section title (the label stays for screen readers) */
+@media (max-width: 600px) {
+    .listen-header .listened-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .listen-header {
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+    }
+
+    .episode-player-section .listen-header h2 {
+        min-width: 0;
+        font-size: 1.05rem;
+    }
+
+    .listen-header .listen-toggle {
+        gap: 0.4rem;
+    }
+
+    /* Once listened, the − 1× + counter joins the ✓: let it take its own line */
+    .listen-header:has(.listened-counter:not([hidden])) {
+        flex-wrap: wrap;
+    }
+
+    .listen-header .listened {
+        flex: none;
+    }
+
+    .listen-header .listened-toggle {
+        padding: 0.35rem 0.5rem;
+    }
+
+    .listen-header .listened-toggle .icon {
+        opacity: 0.6;
+    }
 }
 
 /* Responsive */
@@ -1023,7 +1276,8 @@ html {
     .player-container,
     .episode-details-line,
     .listened,
-    .episode-player-section > h2,
+    .listen-header,
+    .disclaimer-toggle,
     .previous-versions,
     .up-next,
     .notes-own,
@@ -1133,5 +1387,11 @@ html {
         border-top: 1px solid #999;
         font-size: 8.5pt;
         color: #444;
+    }
+}
+
+@media print {
+    html[data-disclaimer="collapsed"] .disclaimer-full {
+        display: block !important;
     }
 }
