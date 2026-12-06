@@ -1,0 +1,14 @@
+{%- comment -%}
+  Link-preview image for every page (assets/images/share-16x9.jpg; source in
+  _scripts/share-card/). Pass skip_card=true where the layout already sets
+  twitter:card.
+{%- endcomment -%}
+{%- capture share_image -%}{{ site.url }}/assets/images/share-16x9.jpg{%- endcapture %}
+    <meta property="og:image" content="{{ share_image }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="675">
+    <meta property="og:image:alt" content="BEMA Podcast Notes: Your Complete Guide to the BEMA Podcast">
+    {%- unless include.skip_card %}
+    <meta name="twitter:card" content="summary_large_image">
+    {%- endunless %}
+    <meta name="twitter:image" content="{{ share_image }}">

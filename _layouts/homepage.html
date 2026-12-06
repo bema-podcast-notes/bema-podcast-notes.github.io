@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{{ '/assets/css/homepage.css' | relative_url }}?v={{ site.time | date: '%s' }}">
     {% include google-analytics.html page_type='home' %}
     {% include structured-data.html kind='website' %}
+    {%- include share-image.html %}
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to main content</a>

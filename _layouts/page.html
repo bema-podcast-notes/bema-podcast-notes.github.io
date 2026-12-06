@@ -24,6 +24,7 @@
     {%- elsif page.url contains '/misc/' -%}{%- assign ga_page_type = 'resource' -%}
     {%- else -%}{%- assign ga_page_type = 'page' -%}{%- endif %}
     {% include google-analytics.html page_type=ga_page_type %}
+    {%- include share-image.html %}
     {%- if session_info %}
     {% include structured-data.html kind='session' session=page.session %}
     {%- endif %}

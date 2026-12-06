@@ -1,0 +1,95 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;800&display=block">
+<style>
+  :root { --w: 1200px; --h: 675px; }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: var(--w); height: var(--h); }
+  body {
+    font-family: 'Inter', sans-serif;
+    color: #fff;
+    background: linear-gradient(135deg, #005b8d 0%, #2f5f7e 55%, #70727c 100%);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; position: relative;
+  }
+  /* faint ruled-notebook lines */
+  body::before {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(to bottom, transparent 0 47px, rgba(255,255,255,.05) 47px 48px);
+  }
+  .card { position: relative; text-align: center; }
+  .book { display: block; width: 72px; height: 72px; margin: 0 auto 14px; opacity: .95; }
+  .word { position: relative; display: inline-block; }
+  .bema {
+    font-size: 200px; font-weight: 800; letter-spacing: .04em; line-height: .9;
+    display: flex; justify-content: center;
+  }
+  .bema span { position: relative; display: inline-block; }
+  .notes {
+    font-size: 40px; font-weight: 600; letter-spacing: .42em; margin-top: 46px;
+    padding-left: .42em; color: #e9e7f5;
+  }
+  .rule { width: 120px; height: 3px; background: #b5b1d8; margin: 30px auto 26px; border-radius: 2px; }
+  .guide { font-size: 38px; font-weight: 500; }
+  .byline { font-size: 24px; margin-top: 18px; color: rgba(255,255,255,.72); letter-spacing: .02em; }
+  .step { position: absolute; left: 50%; transform: translateX(-50%); }
+</style></head>
+<body>
+<div class="card">
+  <svg class="book" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0 1.5)"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6v13"/><path d="M12 6v13"/><path d="M21 6v13"/></g></svg>
+  <div class="word">
+    <div class="bema"><span>B</span><span>E</span><span id="m">M</span><span>A</span></div>
+    <div id="step-slot"></div>
+  </div>
+  <div class="notes">PODCAST NOTES</div>
+  <div class="rule"></div>
+  <div class="guide">Your Complete Guide to the BEMA Podcast</div>
+  <div class="byline">An independent listener’s notes</div>
+</div>
+<script>
+document.fonts.ready.then(() => {
+  const p = new URLSearchParams(location.search);
+  const v = p.get('v') || 'a';
+  const W = +(p.get('w') || 1200), H = +(p.get('h') || 675);
+  document.documentElement.style.setProperty('--w', W + 'px');
+  document.documentElement.style.setProperty('--h', H + 'px');
+  const m = document.getElementById('m');
+  const word = document.querySelector('.word');
+  const mr = m.getBoundingClientRect(), wr = word.getBoundingClientRect();
+  const cx = mr.left + mr.width / 2 - wr.left;   // centre of the M within .word
+  const stepTop = mr.bottom - wr.top + 10;
+  const lav = '#b5b1d8', lavLight = '#e9e7f5';
+  let svg = '';
+  if (v === 'a') {
+    // A: a two-tier platform (a bema) under the M
+    const w1 = mr.width * 1.05, w2 = mr.width * .62, h = 14;
+    svg = `<svg width="${wr.width}" height="40" style="position:absolute;left:0;top:${stepTop}px">
+      <rect x="${cx - w2/2}" y="0" width="${w2}" height="${h}" rx="2" fill="${lavLight}"/>
+      <rect x="${cx - w1/2}" y="${h + 4}" width="${w1}" height="${h}" rx="2" fill="${lav}"/></svg>`;
+  } else if (v === 'b') {
+    // B: one underline across the word that rises a step under the M
+    const y0 = 26, y1 = 6, x0 = 6, x1 = wr.width - 6, a = cx - mr.width * .48, b = cx + mr.width * .48;
+    svg = `<svg width="${wr.width}" height="40" style="position:absolute;left:0;top:${stepTop}px">
+      <path d="M${x0} ${y0} H${a} V${y1} H${b} V${y0} H${x1}" fill="none" stroke="${lav}" stroke-width="6" stroke-linejoin="miter" stroke-linecap="round"/></svg>`;
+  } else if (v === 'd') {
+    // D: option B's underline, straight across (no step)
+    svg = `<svg width="${wr.width}" height="40" style="position:absolute;left:0;top:${stepTop}px">
+      <path d="M6 6 H${wr.width - 6}" fill="none" stroke="${lav}" stroke-width="6" stroke-linecap="round"/></svg>`;
+  } else if (v === 'c') {
+    // C: three stair steps rising under the M, the top step centred beneath it
+    const sw = mr.width * .34, h = 11;
+    let r = '';
+    for (let i = 0; i < 3; i++) {
+      const w = mr.width * 1.1 - i * sw * .9;
+      r += `<rect x="${cx - w/2}" y="${(2 - i) * (h + 3)}" width="${w}" height="${h}" rx="1.5" fill="${i === 2 ? lavLight : lav}" opacity="${.75 + i * .12}"/>`;
+    }
+    svg = `<svg width="${wr.width}" height="44" style="position:absolute;left:0;top:${stepTop}px">${r}</svg>`;
+  }
+  document.getElementById('step-slot').innerHTML = svg;
+  // scale after measuring, so the line is drawn in unscaled coordinates
+  if (H > W * 0.7) document.querySelector('.card').style.transform = 'scale(' + (H >= W ? 1.12 : 1.05) + ')';
+  if (H < W * 0.6) document.querySelector('.card').style.transform = 'scale(.86)';
+  document.body.dataset.ready = '1';
+});
+</script>
+</body></html>
